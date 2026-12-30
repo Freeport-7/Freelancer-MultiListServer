@@ -23,7 +23,7 @@ Wrapper* __fastcall construct(Wrapper* game, void*, const char* dll, GUID* guid,
             return game;
         }
     } catch (...) {
-        OutputDebugStringA("MultiList: configuration unavailable, using native settings.\n");
+        OutputDebugStringA("MultiListServer: configuration unavailable, using native settings.\n");
     }
     return api.construct(game, dll, guid, hostname, port, version);
 }
@@ -100,6 +100,6 @@ bool install(HMODULE self) {
 
 BOOL WINAPI DllMain(HMODULE self, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH && !install(self))
-        OutputDebugStringA("MultiList: unsupported executable or DALib imports, inactive.\n");
+        OutputDebugStringA("MultiListServer: unsupported executable or DALib imports, inactive.\n");
     return TRUE;
 }

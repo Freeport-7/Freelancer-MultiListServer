@@ -1,14 +1,16 @@
-# Freelancer MultiList
+# Freelancer MultiListServer
 
-MultiList lets the 32-bit Freelancer HD Edition client browse several global server lists in one multiplayer browser. The same DLL lets FLServer announce a game to those lists. Client and server installations are independent.
+MultiListServer lets the 32-bit Freelancer HD Edition client browse several global server lists in one multiplayer browser. The same DLL lets FLServer announce a game to those lists. Client and server installations are independent.
 
 **Preview for Windows x86.** The plugin was tested with the HD Edition executables and local list servers. See [test coverage](docs/testing.md) for the exact build and what still needs an in-game check.
 
 ## Install
 
+**Upgrading from MultiList?** Replace the old `MultiList.dll` line with `MultiListServer.dll` in each loader file you use. Remove the old DLL after closing both programs. Load only one version. Your existing `[ListServer]` entries can stay in place.
+
 1. Close Freelancer and FLServer. Back up the INI files you plan to edit.
-2. Copy `MultiList.dll` into the game's `EXE` directory, alongside `DALib.dll`. The original game libraries must remain in place.
-3. Add a line containing only `MultiList.dll` at the end of the existing `[Libraries]` section in each applicable file.
+2. Copy `MultiListServer.dll` into the game's `EXE` directory, alongside `DALib.dll`. The original game libraries must remain in place.
+3. Add a line containing only `MultiListServer.dll` at the end of the existing `[Libraries]` section in each applicable file.
 
    | Role | File |
    | --- | --- |
@@ -38,15 +40,21 @@ These names illustrate the syntax. Choose list operators you trust. Each receive
 - A port before the first host is ignored. A malformed port invalidates its entry. If the file cannot be read or contains no usable entries, the game keeps its own settings.
 - Use a plain text INI. Binary INI files and separate plugin configuration files are unsupported.
 
+## If the first list server is offline
+
+Each directory has its own connection. As soon as the second directory connects, the client can browse its games and FLServer can publish there, even if the first directory never replies. You do not need to reorder the INI. Native startup and DNS lookup can still take time.
+
+If the first directory connects later, the client queries it and adds any new signatures. FLServer sends it the most recent completed report. If all directories are offline, no new listings are available until a connection succeeds.
+
 ## What appears in the browser
 
 Each list advances through its own pages. The first valid reply for a game signature wins for that refresh. Servers with the same name and different signatures remain separate. A page containing only duplicates still advances. Late connections can add entries after the initial replies.
 
-A silent list stops blocking refresh after eight seconds without a page. Each list has a limit of 4,096 pages per refresh. The existing game interfaces still control connection retries, filtering and game compatibility.
+If a connected directory stops answering a page request, the browser can still receive rows from the other directories. After eight seconds without a reply, MultiListServer stops waiting for that page so the refresh can finish. Each list has a limit of 4,096 pages per refresh. The existing game interfaces still control connection retries, filtering and game compatibility.
 
 ## Remove
 
-Close the programs, remove the `MultiList.dll` lines and leave **one** hostname with its explicit port in `freelancer.ini`. Then delete the plugin DLL. Without the plugin, repeated keys can overwrite earlier settings.
+Close the programs, remove the `MultiListServer.dll` lines and leave **one** hostname with its explicit port in `freelancer.ini`. Then delete the plugin DLL. Without the plugin, repeated keys can overwrite earlier settings.
 
 ## Build and test
 
@@ -59,6 +67,6 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --prefix out --config Release
 ```
 
-Copy only `out\MultiList.dll` into the game. The files under `build\fixtures` are test doubles. The [Windows build workflow](https://github.com/Freeport-7/Freelancer-MultiList/actions/workflows/build.yml) also packages the DLL, documentation and example as an artifact.
+Copy only `out\MultiListServer.dll` into the game. The files under `build\fixtures` are test doubles. The [Windows build workflow](https://github.com/Freeport-7/Freelancer-MultiListServer/actions/workflows/build.yml) also packages the DLL, documentation and example as an artifact.
 
-See [implementation and testing notes](docs/testing.md) for compatibility details. MultiList is distributed under the [MIT license](LICENSE). Game binaries and assets are not included.
+See [implementation and testing notes](docs/testing.md) for compatibility details. MultiListServer is distributed under the [MIT license](LICENSE). Game binaries and assets are not included.

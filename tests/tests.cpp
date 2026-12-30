@@ -181,6 +181,45 @@ void browse() {
     CHECK(a.pages.size() == 3);
 }
 
+void firstUnavailable() {
+    Fixture f;
+    auto& [first, second, third] = f.endpoints;
+    first.status = 4;  // failed
+    second.status = 1; // still connecting
+    third.status = 4;
+    first.records = {L"2302:24:0:1:1:shared:1", L"2302:24:0:1:1:first:2"};
+    second.records = {L"2302:24:0:1:1:shared:1", L"2302:24:0:1:1:second:3"};
+    f.tick();
+    CHECK(f.game.status == 1 && !f.game.browser);
+
+    second.status = connected;
+    f.tick();
+    CHECK(f.game.status == connected && f.game.browser);
+    Client client(f.game);
+    client.ask();
+    client.pump();
+    CHECK(client.rows == 2 && client.ends == 1 && !client.next);
+    CHECK(first.pages.empty() && third.pages.empty());
+    CHECK(second.pages == std::vector<DWORD>({0, 1, 2}));
+
+    // The first host retries while the user refreshes the working list.
+    first.status = 1;
+    f.tick();
+    CHECK(f.game.status == connected);
+    client.ask();
+    client.pump();
+    CHECK(client.rows == 4 && client.ends == 2 && !client.next);
+    CHECK(first.pages.empty());
+
+    // On recovery, only the previously unseen signature should be added.
+    first.status = connected;
+    f.tick();
+    client.pump();
+    CHECK(client.rows == 5 && client.ends == 3 && !client.next);
+    CHECK(first.pages == std::vector<DWORD>({0, 1, 2}));
+    CHECK(second.pages == std::vector<DWORD>({0, 1, 2, 0, 1, 2}));
+}
+
 void timeout() {
     Fixture f;
     f.endpoints[0].silent = true;
@@ -232,6 +271,7 @@ void advertise() {
 int main() {
     config();
     browse();
+    firstUnavailable();
     timeout();
     advertise();
     std::cout << "Configuration, browsing, reporting and teardown passed.\n";
