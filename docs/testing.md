@@ -38,7 +38,19 @@ Both executables loaded MultiList via DACOM. A separate local test module invoke
 - The client requested pages 0, 1 and 2 from each responder. Both lists returned the same first signature and a different second signature. The reader received three distinct rows from four records.
 - A separate wrapper harness tested native teardown and returned successfully in both roles. Native disconnect retries can take longer than 23 seconds when the test responder does not acknowledge disconnects.
 
-The integration setup used only the necessary game files and a reduced plugin list. The test module drove the calls directly, and the game processes were stopped after the probes completed. The interactive multiplayer screen, a complete hosted game, the full HD Edition plugin set and public directories remain unverified. Local test modules, responders and game files are excluded from the package.
+The test module drove these calls directly. The processes were stopped after the probes completed. Local test modules, responders and game files are excluded from the package.
+
+## Normal startup and server reporting
+
+A second run used the same HD Edition executables without the test module. Both loaded MultiList alongside FLSharp 0.9.2 and flplusplus 1.0.0. FLHook was disabled. The test installation combined HD Edition files with assets from a 32-bit REM installation. The game logged missing asset and archetype errors, so this run only verifies the behavior described below.
+
+| Test | Observed result |
+| --- | --- |
+| Client startup | Freelancer reached the main menu. |
+| FLServer with Internet reporting enabled | The server became ready for login. With endpoints A, B and A in the INI, each local responder received one connection and one announcement containing game options and a description. |
+| FLServer with Internet reporting disabled | The server became ready for login. Neither responder saw a new connection or announcement during startup or the next 40 seconds. |
+
+The client did not respond to automated clicks on Multiplayer. The three-row result above was observed in the test reader. The visible Internet server list, joining a game, a clean HD Edition install with all plugins and public directories remain unverified.
 
 ## In-game verification checklist
 
