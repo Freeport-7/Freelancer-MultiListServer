@@ -25,14 +25,14 @@ Install only on the client to browse additional lists, only on the server to pub
 
 ```ini
 [ListServer]
-hostname = gun.rem-freelancer.moe
+hostname = gun.freeport7.org
 port = 2300
 
 hostname = gun.fllistserver.com
 ; This host also uses 2300.
 ```
 
-These names illustrate the syntax. Choose list operators you trust. Each receives the usual game query or server announcement. The availability of the example services has not been checked.
+The first entry follows the [Freeport 7 connection guide](https://servers.freeport7.org/). Use only the hostname in `freelancer.ini`, without `https://` or a trailing slash. The second entry is optional. Choose list operators you trust. Each receives the usual game query or server announcement.
 
 - Each active `hostname` starts a new entry. A following `port` applies only to that host. The default resets to **2300** at every new host, even after a custom port.
 - Use DNS names or IPv4 addresses and decimal ports from 1 to 65535. Semicolons begin comments. Keys and hostnames are case-insensitive.
